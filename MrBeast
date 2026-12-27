@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat Lounge</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --card: #ffffff;
+      --text: #1d1d1f;
+      --muted: #5f6368;
+      --accent: #2563eb;
+      --border: #e5e7eb;
+    }
+    body.dark {
+      --bg: #121316;
+      --card: #1b1d22;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #60a5fa;
+      --border: #2d3139;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .messages {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      height: 300px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+    .msg { margin-bottom: 10px; }
+    .meta { font-size: 12px; color: var(--muted); }
+    form { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, button {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    input { flex: 1; min-width: 140px; background: transparent; color: var(--text); }
+    button { background: var(--accent); color: #fff; border: none; cursor: pointer; }
+    .ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1 style="margin:0;font-size:1.3rem;">Personal Chat Lounge</h1>
+        <div class="meta">Online • Customize your name and bio in index.html</div>
+      </div>
+      <button class="ghost" type="button" id="themeBtn">Toggle theme</button>
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+    <form id="chatForm">
+      <input id="nameInput" placeholder="Your name" required />
+      <input id="msgInput" placeholder="Write a message..." required />
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <script>
+    const KEY = "personal_chat_messages_v1";
+    const messagesEl = document.getElementById("messages");
+    const form = document.getElementById("chatForm");
+    const nameInput = document.getElementById("nameInput");
+    const msgInput = document.getElementById("msgInput");
+
+    const load = () => JSON.parse(localStorage.getItem(KEY) || "[]");
+    const save = (items) => localStorage.setItem(KEY, JSON.stringify(items));
+
+    function render() {
+      const items = load();
+      messagesEl.innerHTML = items.length
+        ? items.map(m => `<div class="msg"><div class="meta"><strong>${escapeHtml(m.name)}</strong> • ${m.time}</div><div>${escapeHtml(m.text)}</div></div>`).join("")
+        : `<div class="meta">No messages yet. Say hello!</div>`;
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const items = load();
+      items.push({
+        name: nameInput.value.trim(),
+        text: msgInput.value.trim(),
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      save(items);
+      msgInput.value = "";
+      render();
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+    });
+
+    render();
+  </script>
+</body>
+</html>
